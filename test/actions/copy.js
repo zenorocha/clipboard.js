@@ -2,6 +2,7 @@ import ClipboardActionCopy from '../../src/actions/copy';
 
 describe('ClipboardActionCopy', () => {
   before(() => {
+    global.execCommandStub = sinon.stub(document, 'execCommand').returns(true);
     global.input = document.createElement('input');
     global.input.setAttribute('id', 'input');
     global.input.setAttribute('value', 'abc');
@@ -14,6 +15,7 @@ describe('ClipboardActionCopy', () => {
   });
 
   after(() => {
+    global.execCommandStub.restore();
     document.body.innerHTML = '';
   });
 
@@ -64,6 +66,36 @@ describe('ClipboardActionCopy', () => {
       );
 
       assert.equal(Number(selectedText), value);
+    });
+  });
+
+  describe('#command failure', () => {
+    beforeEach(() => {
+      global.execCommandStub.returns(false);
+    });
+
+    afterEach(() => {
+      global.execCommandStub.returns(true);
+    });
+
+    it('should return an empty string when copying text fails', () => {
+      const selectedText = ClipboardActionCopy('abc', {
+        container: document.body,
+      });
+
+      assert.equal(selectedText, '');
+    });
+
+    it('should return an empty string when copying an element fails', () => {
+      document.querySelector('#input').setAttribute('type', 'text');
+      const selectedText = ClipboardActionCopy(
+        document.querySelector('#input'),
+        {
+          container: document.body,
+        }
+      );
+
+      assert.equal(selectedText, '');
     });
   });
 });

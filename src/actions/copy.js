@@ -12,10 +12,10 @@ const fakeCopyAction = (value, options) => {
   const fakeElement = createFakeElement(value);
   options.container.appendChild(fakeElement);
   const selectedText = select(fakeElement);
-  command('copy');
+  const succeeded = command('copy');
   fakeElement.remove();
 
-  return selectedText;
+  return succeeded ? selectedText : '';
 };
 
 /**
@@ -39,7 +39,9 @@ const ClipboardActionCopy = (
     selectedText = fakeCopyAction(target.value, options);
   } else {
     selectedText = select(target);
-    command('copy');
+    if (!command('copy')) {
+      selectedText = '';
+    }
   }
   return selectedText;
 };

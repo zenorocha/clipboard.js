@@ -2,6 +2,7 @@ import Clipboard from '../src/clipboard';
 
 describe('Clipboard', () => {
   before(() => {
+    global.execCommandStub = sinon.stub(document, 'execCommand').returns(true);
     global.button = document.createElement('button');
     global.button.setAttribute('class', 'btn');
     global.button.setAttribute('data-clipboard-text', 'foo');
@@ -19,6 +20,7 @@ describe('Clipboard', () => {
   });
 
   after(() => {
+    global.execCommandStub.restore();
     document.body.innerHTML = '';
   });
 
@@ -163,6 +165,25 @@ describe('Clipboard', () => {
         assert.property(e, 'trigger');
         assert.property(e, 'clearSelection');
 
+        done();
+      });
+
+      clipboard.onClick(global.event);
+    });
+
+    it('should fire an error event when the copy command fails', (done) => {
+      global.execCommandStub.returns(false);
+      let clipboard = new Clipboard('.btn');
+
+      clipboard.on('success', () => {
+        global.execCommandStub.returns(true);
+        done(new Error('success event fired for a failed copy'));
+      });
+
+      clipboard.on('error', (e) => {
+        global.execCommandStub.returns(true);
+        assert.equal(e.action, 'copy');
+        assert.equal(e.text, '');
         done();
       });
 

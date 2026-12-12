@@ -2,6 +2,7 @@ import ClipboardActionCut from '../../src/actions/cut';
 
 describe('ClipboardActionCut', () => {
   before(() => {
+    global.execCommandStub = sinon.stub(document, 'execCommand').returns(true);
     global.input = document.createElement('input');
     global.input.setAttribute('id', 'input');
     global.input.setAttribute('value', 'abc');
@@ -14,6 +15,7 @@ describe('ClipboardActionCut', () => {
   });
 
   after(() => {
+    global.execCommandStub.restore();
     document.body.innerHTML = '';
   });
 
@@ -27,6 +29,20 @@ describe('ClipboardActionCut', () => {
       );
 
       assert.equal(selectedText, document.querySelector('#input').value);
+    });
+
+    it('should return an empty string when the cut command fails', () => {
+      global.execCommandStub.returns(false);
+
+      try {
+        const selectedText = ClipboardActionCut(
+          document.querySelector('#input')
+        );
+
+        assert.equal(selectedText, '');
+      } finally {
+        global.execCommandStub.returns(true);
+      }
     });
   });
 });
