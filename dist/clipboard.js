@@ -60,8 +60,8 @@ function command(type) {
 
 var ClipboardActionCut = function ClipboardActionCut(target) {
   var selectedText = select_default()(target);
-  command('cut');
-  return selectedText;
+  var succeeded = command('cut');
+  return succeeded ? selectedText : '';
 };
 
 /* harmony default export */ var actions_cut = (ClipboardActionCut);
@@ -105,9 +105,9 @@ var fakeCopyAction = function fakeCopyAction(value, options) {
   var fakeElement = createFakeElement(value);
   options.container.appendChild(fakeElement);
   var selectedText = select_default()(fakeElement);
-  command('copy');
+  var succeeded = command('copy');
   fakeElement.remove();
-  return selectedText;
+  return succeeded ? selectedText : '';
 };
 /**
  * Copy action wrapper.
@@ -130,7 +130,10 @@ var ClipboardActionCopy = function ClipboardActionCopy(target) {
     selectedText = fakeCopyAction(target.value, options);
   } else {
     selectedText = select_default()(target);
-    command('copy');
+
+    if (!command('copy')) {
+      selectedText = '';
+    }
   }
 
   return selectedText;

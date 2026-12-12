@@ -2,6 +2,7 @@ import ClipboardActionDefault from '../../src/actions/default';
 
 describe('ClipboardActionDefault', () => {
   before(() => {
+    global.execCommandStub = sinon.stub(document, 'execCommand').returns(true);
     global.input = document.createElement('input');
     global.input.setAttribute('id', 'input');
     global.input.setAttribute('value', 'abc');
@@ -14,6 +15,7 @@ describe('ClipboardActionDefault', () => {
   });
 
   after(() => {
+    global.execCommandStub.restore();
     document.body.innerHTML = '';
   });
 

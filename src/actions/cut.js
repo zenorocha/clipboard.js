@@ -8,8 +8,8 @@ import command from '../common/command';
  */
 const ClipboardActionCut = (target) => {
   const selectedText = select(target);
-  command('cut');
-  return selectedText;
+  const succeeded = command('cut');
+  return succeeded ? selectedText : '';
 };
 
 export default ClipboardActionCut;
