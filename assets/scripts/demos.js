@@ -1,7 +1,8 @@
 var clipboardDemos = new ClipboardJS('[data-clipboard-demo]');
 
 clipboardDemos.on('success', function(e) {
-    e.clearSelection();
+    e.trigger.focus();
+    window.getSelection().removeAllRanges();
 
     console.info('Action:', e.action);
     console.info('Text:', e.text);
