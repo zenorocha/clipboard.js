@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Clipboard demo focus regression</title>
+<pre id="result">Waiting for the demo</pre>
+<iframe id="demo" src="../../index.html" title="Clipboard.js demos"></iframe>
+<script>
+    var result = document.getElementById('result');
+
+    document.getElementById('demo').addEventListener('load', function() {
+        var demo = this.contentDocument;
+        var commands = [];
+        demo.execCommand = function(command) {
+            commands.push(command);
+            return true;
+        };
+
+        var buttons = Array.from(demo.querySelectorAll('[data-clipboard-demo]'));
+        buttons.push(demo.querySelector('[data-clipboard-snippet]'));
+        try {
+            buttons.forEach(function(button) {
+                button.focus();
+                button.click();
+
+                if (demo.activeElement !== button || button.getAttribute('aria-label') !== 'Copied!') {
+                    throw new Error('Focus or success feedback lost after activating a clipboard button');
+                }
+            });
+            if (commands.join(',') !== 'copy,cut,copy,copy') {
+                throw new Error('Unexpected clipboard commands: ' + commands.join(','));
+            }
+            result.textContent = 'PASS';
+        }
+        catch (error) {
+            result.textContent = error.message;
+            throw error;
+        }
+    });
+</script>
+</html>

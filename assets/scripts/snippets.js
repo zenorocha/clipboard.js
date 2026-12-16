@@ -11,7 +11,8 @@ var clipboardSnippets = new ClipboardJS('[data-clipboard-snippet]', {
 });
 
 clipboardSnippets.on('success', function(e) {
-    e.clearSelection();
+    e.trigger.focus();
+    window.getSelection().removeAllRanges();
 
     showTooltip(e.trigger, 'Copied!');
 });
